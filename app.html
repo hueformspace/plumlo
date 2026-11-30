@@ -175,6 +175,20 @@
       .expect-list li { color: #c4b5fd; font-size: 0.88rem; line-height: 1.5; padding-left: 16px; position: relative; margin-bottom: 6px; }
       .expect-list li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: #9b5de5; }
       .field-label { display: block; margin-top: 16px; color: #9d7ec9; font-size: 0.82rem; }
+      .stage-bar { display: flex; gap: 6px; margin: 0 0 16px; }
+      .stage-bar span { flex: 1; text-align: center; font-size: 0.72rem; letter-spacing: 0.02em; color: #7c6a9a; padding: 6px 0; border-radius: 999px; background: #0f0a1a; border: 1px solid #2a1650; transition: background .3s, color .3s, border-color .3s; }
+      .stage-bar span.done { color: #c4b5fd; border-color: #3b1f6a; }
+      .stage-bar span.now { color: #fff; background: #7c3aed; border-color: #7c3aed; }
+      .question-panel { text-align: left; background: #0f0a1a; border: 1px solid #3b1f6a; border-radius: 12px; padding: 16px 18px; margin: 4px 0 14px; min-height: 84px; }
+      .question-panel .q-label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9d7ec9; margin-bottom: 6px; }
+      .question-panel .q-text { color: #f0eaff; font-size: 1.02rem; line-height: 1.5; }
+      .interview-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      .interview-top .pulse { width: 28px; height: 28px; margin: 0; }
+      #redo-block { display: none; margin-top: 18px; padding: 18px; background: #0f0a1a; border: 1px solid #3b1f6a; border-radius: 12px; text-align: left; }
+      #redo-block .redo-q { color: #e9d5ff; font-size: 0.95rem; line-height: 1.5; margin: 6px 0 12px; }
+      #redo-block .redo-score { font-size: 1.6rem; color: #fff; font-variant-numeric: tabular-nums; margin: 4px 0 6px; }
+      #redo-block .redo-note { color: #c4b5fd; font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px; }
+      #redo-block .btn { margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -228,11 +242,16 @@
 <button class="btn" id="start-btn" onclick="startInterview()">Begin Interview →</button>
   </div>
   <div class="card" id="interview-section">
-    <div class="pulse" id="pulse"></div>
-    <h3 style="color:#e9d5ff; margin-bottom:12px;">Alex is ready. Speak when prompted.</h3>
-    <p style="color:#9d7ec9; font-size:0.9rem;">Your microphone is active. About yourself first, then five questions about the role.</p>
-    <p id="elapsed" style="color:#c4b5fd; font-size:0.95rem; margin-top:10px; font-variant-numeric:tabular-nums;"></p>
-    <p style="color:#7c6a9a; font-size:0.82rem; margin-top:6px;">A full session takes 10 to 15 minutes. End anytime and your debrief still loads.</p>
+    <div class="stage-bar" id="stage-bar"><span>Intro</span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q5</span></div>
+    <div class="interview-top">
+      <div class="pulse" id="pulse"></div>
+      <p id="elapsed" style="color:#c4b5fd; font-size:0.95rem; font-variant-numeric:tabular-nums;"></p>
+    </div>
+    <div class="question-panel">
+      <div class="q-label" id="q-label">Getting ready</div>
+      <div class="q-text" id="q-text">Alex asks about you first, then five questions about the role. Each question shows up here as she asks it.</div>
+    </div>
+    <p id="session-note" style="color:#7c6a9a; font-size:0.82rem; margin-top:6px;">A full session takes 10 to 15 minutes. End anytime and your debrief still loads.</p>
     <div id="status">Connecting to Alex...</div>
     <button class="btn" style="margin-top:24px; background:#3b1f6a;" onclick="endInterview()">End Interview</button>
   </div>
@@ -240,8 +259,16 @@
     <h2>Your Interview Debrief</h2>
     <p>Here's how you performed based on the job description.</p>
     <div class="debrief-content" id="debrief-content">Generating your debrief...</div>
+    <div id="redo-block">
+      <div class="q-label" style="font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:#9d7ec9;" id="redo-label">Your weakest answer</div>
+      <div class="redo-q" id="redo-q"></div>
+      <div class="redo-score" id="redo-score" style="display:none;"></div>
+      <div class="redo-note" id="redo-note"></div>
+      <button class="btn" id="redo-btn" onclick="startRedo()">Try it again, 2 minutes →</button>
+      <a class="btn" id="redo-buy" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'redo',transport_type:'beacon'});}" style="display:none; text-decoration:none; text-align:center;">Two more full interviews, $19 →</a>
+    </div>
     <div class="btn-row">
-      <a class="btn" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'debrief',transport_type:'beacon'});}" style="display:inline-block; text-decoration:none; text-align:center;">Get More Sessions →</a>
+      <a class="btn" id="more-btn" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'debrief',transport_type:'beacon'});}" style="display:inline-block; text-decoration:none; text-align:center;">Get More Sessions →</a>
       <button class="btn" id="download-btn" onclick="downloadDebrief()" style="background:#3b1f6a;">⬇ Download Debrief</button>
       <button class="btn" style="background:#3b1f6a;" onclick="resetApp()">Start New Interview</button>
     </div>
@@ -251,7 +278,7 @@
   <script type="module">
     import { Conversation } from 'https://esm.sh/@11labs/client@0.2.0';
     const AGENT_ID = "agent_9701kn2cw9apf7hv56d2fx5fbh0z";
-    const BUILD = 'app-v4-2026-10-08';
+    const BUILD = 'app-v5-2026-11-30';
     const SAMPLE_JD = [
       'Retail Sales Associate',
       '',
@@ -308,6 +335,36 @@
         let hasValidCode = false;
     let redeemedCode = null;
     let trialSessionId = null;
+    let sessionKind = 'full';
+    let stage = 0;
+    let answeredSinceStage = false;
+    let lastSource = null;
+    let answersGiven = 0;
+    let sessionT0 = 0;
+    let redoInfo = null;
+    let redoDone = false;
+    let redoCap = null;
+
+    // Funnel events. Every step of a trial gets one, so the drop-off can be read in GA4.
+    function track(name, params) {
+      try { if (typeof gtag === 'function') gtag('event', name, Object.assign({ build: BUILD, session_kind: sessionKind }, params || {})); } catch (e) {}
+    }
+    function secondsIn() { return sessionT0 ? Math.round((Date.now() - sessionT0) / 1000) : 0; }
+    function setStage(n) {
+      stage = n;
+      document.querySelectorAll('#stage-bar span').forEach(function (s, i) { s.className = i < n ? 'done' : (i === n ? 'now' : ''); });
+    }
+    function showQuestion(label, text) {
+      document.getElementById('q-label').textContent = label;
+      document.getElementById('q-text').textContent = text;
+    }
+    // Long turns (Alex's opener, or a thank-you plus a question) show only their last two sentences.
+    function questionPart(msg) {
+      const m = String(msg).trim();
+      if (m.length <= 220) return m;
+      const parts = m.split(/(?<=[.!?。？])\s+/);
+      return parts.slice(-2).join(' ');
+    }
 
     function showSection(id) {
       ['setup-card', 'interview-section', 'debrief-section'].forEach(s => {
@@ -440,11 +497,25 @@
       transcript = [];
       interviewEnding = false;
       closingHeard = false;
+      sessionKind = 'full';
+      lastSource = null;
+      answeredSinceStage = false;
+      answersGiven = 0;
+      sessionT0 = 0;
+      redoInfo = null;
+      redoDone = false;
       clearTimeout(closingTimer); clearTimeout(closingFallback);
+      track('interview_start_click', { has_code: hasValidCode, lang: selectedLang || 'English', sample_job: jd === SAMPLE_JD });
       document.getElementById('start-btn').disabled = true;
       document.getElementById('start-btn').textContent = 'Starting...';
       try {
-        await navigator.mediaDevices.getUserMedia({ audio: true });
+        try {
+          await navigator.mediaDevices.getUserMedia({ audio: true });
+          track('mic_allowed');
+        } catch (micErr) {
+          track('mic_denied', { error: String(micErr && micErr.name || micErr).slice(0, 40) });
+          throw micErr;
+        }
 
         if (!hasValidCode) {
           document.getElementById('trial-block-msg').style.display = 'none';
@@ -455,6 +526,7 @@
           });
           const checkData = await checkRes.json();
           if (!checkData.allowed) {
+            track('trial_blocked');
             document.getElementById('start-btn').disabled = false;
             document.getElementById('start-btn').textContent = 'Begin Interview →';
             document.getElementById('trial-block-msg').style.display = 'block';
@@ -472,6 +544,10 @@
         }
 
         showSection('interview-section');
+        document.getElementById('stage-bar').style.display = '';
+        setStage(0);
+        showQuestion('Getting ready', 'Alex asks about you first, then five questions about the role. Each question shows up here as she asks it.');
+        document.getElementById('session-note').textContent = 'A full session takes 10 to 15 minutes. End anytime and your debrief still loads.';
         document.getElementById('status').textContent = 'Connecting to Alex...';
         conversation = await Conversation.startSession({
           agentId: AGENT_ID,
@@ -486,7 +562,7 @@
           onStatusChange: ({ status }) => {
             if (interviewEnding) return;
             const el = document.getElementById('status');
-            if (status === 'connected') { el.textContent = 'Connected. Alex is listening.'; startElapsed(); }
+            if (status === 'connected') { el.textContent = 'Connected. Alex is listening.'; startElapsed(); sessionT0 = Date.now(); track('interview_connected'); }
             else el.textContent = status;
           },
           onDisconnect: (details) => {
@@ -511,6 +587,24 @@
           onMessage: ({ message, source }) => {
             transcript.push(`${source === 'ai' ? 'Alex' : 'Candidate'}: ${message}`);
             trace('message ' + source + ': ' + String(message).slice(0, 48).replace(/\s+/g, ' ') + ' (' + String(message).length + ' chars)');
+            if (source === 'ai') {
+              if (/that.s everything i need/i.test(message)) {
+                setStage(6);
+                showQuestion('Done', 'That was the last question. Stay on this page, your scored debrief is loading.');
+              } else if (answeredSinceStage && String(message).trim().length > 25) {
+                answeredSinceStage = false;
+                // Alex speaking after an answer is the next question, whether or not it ends in a question mark.
+                if (stage < 5) { setStage(stage + 1); track('question_reached', { n: stage, seconds: secondsIn() }); }
+                showQuestion('Question ' + stage + ' of 5', questionPart(message));
+              } else if (stage === 0 && String(message).trim().length > 25) {
+                showQuestion('About you', questionPart(message));
+              }
+              lastSource = 'ai';
+            } else {
+              if (lastSource !== 'user') { answersGiven++; if (answersGiven === 1) track('first_answer', { seconds: secondsIn() }); }
+              answeredSinceStage = true;
+              lastSource = 'user';
+            }
             if (source === 'ai' && !closingHeard && /that.s everything i need/i.test(message)) {
               closingHeard = true;
               trace('closing line detected, mode=' + currentMode + ', fallback 45s');
@@ -543,12 +637,14 @@
       interviewEnding = true;
       stopElapsed();
       window._endSource = (typeof source === 'string') ? source : 'button';
-      clearTimeout(closingTimer); clearTimeout(closingFallback);
+      clearTimeout(closingTimer); clearTimeout(closingFallback); clearTimeout(redoCap);
+      track('interview_end', { source: window._endSource, seconds: secondsIn(), answers: answersGiven, reached: stage, closing_heard: closingHeard, transport_type: 'beacon' });
       if (conversation) {
         try { await conversation.endSession(); } catch (e) { console.error('endSession failed', e); }
         conversation = null;
       }
       showSection('debrief-section');
+      if (sessionKind === 'redo') { scoreRedo(); return; }
       const waitMessages = {
         'Arabic': 'جارٍ إنشاء تقرير مقابلتك... سيستغرق هذا حوالي 15 ثانية.',
         'Dutch': 'Je debriefing wordt gegenereerd... Dit duurt ongeveer 15 seconden.',
@@ -593,10 +689,155 @@
         window._lastDebrief = debriefText;
                document.getElementById('debrief-content').innerHTML = renderMarkdown(debriefText);
         document.getElementById('download-btn').style.display = 'block';
+        track('debrief_shown', { answers: answersGiven, has_code: hasValidCode });
+        if (data.debrief && answersGiven > 0) pickRedo(transcriptText);
         fetch('/api/mark-debrief-shown', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(redeemedCode ? { code: redeemedCode, debrief: data.debrief } : { id: trialSessionId, debrief: data.debrief }) }).catch(()=>{});
       } catch (err) {
         console.error(err);
+        track('debrief_error');
         document.getElementById('debrief-content').textContent = 'Error generating debrief. Please try again.';
+      }
+    }
+
+    // Redo: after the debrief, offer one short retry of the weakest answer and show the score move.
+    function redoEl(id) { return document.getElementById(id); }
+    async function pickRedo(transcriptText) {
+      try {
+        const res = await fetch('/api/redo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'pick', transcript: transcriptText, jobDescription: currentJD, language: document.getElementById('lang-select').value || 'English' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.question || typeof data.score !== 'number') return;
+        redoInfo = data;
+        redoEl('redo-label').textContent = 'Your weakest answer: ' + data.score;
+        document.getElementById('more-btn').style.background = '#3b1f6a';
+        redoEl('redo-q').textContent = data.question;
+        redoEl('redo-note').textContent = data.why || '';
+        redoEl('redo-score').style.display = 'none';
+        redoEl('redo-btn').style.display = '';
+        redoEl('redo-btn').textContent = 'Try it again, 2 minutes →';
+        redoEl('redo-buy').style.display = 'none';
+        redoEl('redo-block').style.display = 'block';
+        track('redo_offered', { score: data.score });
+      } catch (e) { console.error('redo pick failed', e); }
+    }
+
+    window.startRedo = async function() {
+      if (!redoInfo || redoDone) return;
+      const selectedLang = document.getElementById('lang-select').value;
+      const lead = { 'Spanish': 'Probemos esa otra vez.', 'Portuguese': 'Vamos tentar essa de novo.', 'French': 'Reprenons cette question.' };
+      const firstMessage = (selectedLang ? (lead[selectedLang] ? lead[selectedLang] + ' ' : '') : "Let's try that one again. ") + redoInfo.question;
+      sessionKind = 'redo';
+      stage = 0;
+      transcript = [];
+      interviewEnding = false;
+      closingHeard = false;
+      lastSource = null;
+      answersGiven = 0;
+      sessionT0 = 0;
+      clearTimeout(closingTimer); clearTimeout(closingFallback); clearTimeout(redoCap);
+      track('redo_start');
+      let candidateWords = 0;
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        showSection('interview-section');
+        document.getElementById('stage-bar').style.display = 'none';
+        showQuestion('Redo', redoInfo.question);
+        document.getElementById('session-note').textContent = 'One question, about 2 minutes. Answer, then pause. Your new score loads on its own.';
+        document.getElementById('status').textContent = 'Connecting to Alex...';
+        conversation = await Conversation.startSession({
+          agentId: AGENT_ID,
+          overrides: {
+            agent: {
+              prompt: {
+                prompt: `You are Alex, a professional AI recruiter. This is a practice session, not a real hiring process. The candidate is retrying one question from a practice interview for this role:\n\n${currentJD}\n\n${selectedLang ? 'Speak only ' + selectedLang + ' for the whole call. ' : ''}You have already asked the question in your first message. Do not ask it again and do not ask any other question or follow-up. Listen to the whole answer. If the candidate is silent, say "Take your time." once. When the candidate has finished answering, say exactly this, word for word${selectedLang ? ', translated into ' + selectedLang : ''}: "Got it, thank you. Your new score is loading." Then say nothing else.`
+              },
+              firstMessage: firstMessage
+            }
+          },
+          onStatusChange: ({ status }) => {
+            if (interviewEnding) return;
+            const el = document.getElementById('status');
+            if (status === 'connected') {
+              el.textContent = 'Connected. Alex is listening.';
+              startElapsed(); sessionT0 = Date.now(); track('interview_connected');
+              // Hard stop at 4 minutes so a redo never runs long.
+              redoCap = setTimeout(function () { if (!interviewEnding) window.endInterview('redo-cap'); }, 240000);
+            } else el.textContent = status;
+          },
+          onDisconnect: () => { if (!interviewEnding && closingHeard) window.endInterview('disconnect'); },
+          onModeChange: ({ mode }) => {
+            currentMode = mode;
+            document.getElementById('pulse').style.background = mode === 'speaking' ? '#c084fc' : '#7c3aed';
+            if (closingHeard && !interviewEnding) {
+              clearTimeout(closingTimer);
+              if (mode === 'listening') closingTimer = setTimeout(function () { if (!interviewEnding) window.endInterview('quiet-timer'); }, 2500);
+            }
+          },
+          onMessage: ({ message, source }) => {
+            transcript.push(`${source === 'ai' ? 'Alex' : 'Candidate'}: ${message}`);
+            if (source === 'ai') {
+              // Alex speaking after a real answer is the closing line, in any language.
+              if (!closingHeard && lastSource === 'user' && candidateWords >= 12 && !/take your time/i.test(message)) {
+                closingHeard = true;
+                closingFallback = setTimeout(function () { if (!interviewEnding) window.endInterview('fallback-20s'); }, 20000);
+                if (currentMode === 'listening') closingTimer = setTimeout(function () { if (!interviewEnding) window.endInterview('quiet-on-arrival'); }, 2500);
+              }
+              lastSource = 'ai';
+            } else {
+              candidateWords += String(message).trim().split(/\s+/).length;
+              if (lastSource !== 'user') { answersGiven++; if (answersGiven === 1) track('first_answer', { seconds: secondsIn() }); }
+              lastSource = 'user';
+            }
+          },
+          onError: (msg) => { if (!interviewEnding) document.getElementById('status').textContent = 'Error: ' + msg; }
+        });
+      } catch (err) {
+        console.error(err);
+        track('redo_error', { step: 'start' });
+        sessionKind = 'full';
+        alert('Microphone access is required. Please allow access and try again.');
+        showSection('debrief-section');
+      }
+    };
+
+    async function scoreRedo() {
+      const answer = transcript.filter(function (l) { return l.indexOf('Candidate:') === 0; }).map(function (l) { return l.slice(10).trim(); }).join(' ').trim();
+      sessionKind = 'full';
+      redoEl('redo-btn').style.display = 'none';
+      redoEl('redo-score').style.display = 'none';
+      redoEl('redo-label').textContent = 'Your redo';
+      if (!answer) {
+        redoEl('redo-note').textContent = "We didn't catch an answer that time. Check your microphone and try once more.";
+        redoEl('redo-btn').textContent = 'Try again →';
+        redoEl('redo-btn').style.display = '';
+        track('redo_error', { step: 'no_answer' });
+        redoEl('redo-block').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      redoDone = true;
+      redoEl('redo-note').textContent = 'Scoring your new answer...';
+      redoEl('redo-block').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try {
+        const res = await fetch('/api/redo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'score', question: redoInfo.question, oldAnswer: redoInfo.answer || '', newAnswer: answer, oldScore: redoInfo.score, jobDescription: currentJD, language: document.getElementById('lang-select').value || 'English' })
+        });
+        const data = await res.json();
+        if (!res.ok || typeof data.after !== 'number') throw new Error('bad redo score');
+        redoEl('redo-score').textContent = redoInfo.score + ' → ' + data.after;
+        redoEl('redo-score').style.display = 'block';
+        redoEl('redo-note').textContent = data.note || '';
+        redoEl('redo-buy').style.display = 'inline-block';
+        document.getElementById('more-btn').style.display = 'none';
+        track('redo_done', { session_kind: 'redo', before: redoInfo.score, after: data.after, delta: data.after - redoInfo.score });
+      } catch (e) {
+        console.error(e);
+        redoEl('redo-note').textContent = "Your answer was recorded, but the new score didn't load. Your debrief above still stands.";
+        track('redo_error', { step: 'score' });
       }
     }
 
@@ -626,7 +867,13 @@
       currentJD = '';
       interviewEnding = false;
       closingHeard = false;
-      clearTimeout(closingTimer); clearTimeout(closingFallback);
+      clearTimeout(closingTimer); clearTimeout(closingFallback); clearTimeout(redoCap);
+      sessionKind = 'full';
+      redoInfo = null;
+      redoDone = false;
+      document.getElementById('redo-block').style.display = 'none';
+      document.getElementById('more-btn').style.display = 'inline-block';
+      document.getElementById('more-btn').style.background = '';
       hasValidCode = false;
       document.getElementById('jd-input').value = '';
       document.getElementById('email-input').value = '';
