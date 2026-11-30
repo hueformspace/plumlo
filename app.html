@@ -338,6 +338,15 @@
     let sessionKind = 'full';
     let stage = 0;
     let answeredSinceStage = false;
+    let shownQuestion = '';
+    // True when two of Alex's turns ask the same thing (a repeat or a restart), judged by shared words.
+    function sameQuestion(a, b) {
+      const words = function (x) { return new Set(String(x).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(function (w) { return w.length > 3; })); };
+      const A = words(questionPart(a)), B = words(b);
+      if (!A.size || !B.size) return false;
+      let shared = 0; A.forEach(function (w) { if (B.has(w)) shared++; });
+      return shared / Math.min(A.size, B.size) >= 0.6;
+    }
     let lastSource = null;
     let answersGiven = 0;
     let sessionT0 = 0;
@@ -355,6 +364,7 @@
       document.querySelectorAll('#stage-bar span').forEach(function (s, i) { s.className = i < n ? 'done' : (i === n ? 'now' : ''); });
     }
     function showQuestion(label, text) {
+      shownQuestion = text;
       document.getElementById('q-label').textContent = label;
       document.getElementById('q-text').textContent = text;
     }
@@ -591,11 +601,14 @@
               if (/that.s everything i need/i.test(message)) {
                 setStage(6);
                 showQuestion('Done', 'That was the last question. Stay on this page, your scored debrief is loading.');
-              } else if (answeredSinceStage && String(message).trim().length > 25) {
+              } else if (answeredSinceStage && String(message).trim().length > 25 && !sameQuestion(message, shownQuestion)) {
+                // Alex speaking after a real answer is the next question, whether or not it ends in a question mark.
+                // A repeat or restart of the question on screen, or a reply to "can you repeat that", does not move the stage.
                 answeredSinceStage = false;
-                // Alex speaking after an answer is the next question, whether or not it ends in a question mark.
                 if (stage < 5) { setStage(stage + 1); track('question_reached', { n: stage, seconds: secondsIn() }); }
                 showQuestion('Question ' + stage + ' of 5', questionPart(message));
+              } else if (String(message).trim().length > 25 && sameQuestion(message, shownQuestion)) {
+                showQuestion(document.getElementById('q-label').textContent, questionPart(message));
               } else if (stage === 0 && String(message).trim().length > 25) {
                 showQuestion('About you', questionPart(message));
               }
