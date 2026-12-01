@@ -271,8 +271,10 @@
       <div class="redo-note" id="redo-note"></div>
       <button class="btn" id="redo-btn" onclick="startRedo()">Try it again, 2 minutes →</button>
       <div class="redo-free" id="redo-free">Free. One redo per debrief.</div>
-      <a class="btn" id="redo-buy" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'redo',transport_type:'beacon'});}" style="display:none; text-decoration:none; text-align:center;">Two more interviews, $19 →</a>
+      <a class="btn" id="redo-buy" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'redo',transport_type:'beacon'});}" style="display:none; text-decoration:none; text-align:center;">2 more full interviews, $19 →</a>
       <div class="redo-free" id="redo-renew" style="display:none;">Pay once. Nothing renews.</div>
+      <button class="btn" id="redo-next" onclick="startNextWithCode()" style="display:none;">Start your next full interview →</button>
+      <div class="redo-free" id="redo-left" style="display:none;"></div>
     </div>
     <div class="debrief-content" id="debrief-content">Generating your debrief...</div>
     <div class="btn-row">
@@ -342,6 +344,7 @@
     let closingFallback = null;
         let hasValidCode = false;
     let redeemedCode = null;
+    let codeRemaining = null;
     let trialSessionId = null;
     let sessionKind = 'full';
     let stage = 0;
@@ -450,6 +453,7 @@
         if (res.ok && data.success) {
           hasValidCode = true;
           redeemedCode = code;
+          codeRemaining = typeof data.remaining === 'number' ? data.remaining : null;
           statusEl.textContent = 'Code applied. ' + data.remaining + ' session' + (data.remaining === 1 ? '' : 's') + ' remaining.';
           codeInput.disabled = true;
           document.getElementById('apply-code-btn').disabled = true;
@@ -884,8 +888,15 @@
         redoEl('redo-score').style.display = 'block';
         redoEl('redo-q').style.display = 'none';
         redoEl('redo-note').textContent = data.note || '';
-        redoEl('redo-buy').style.display = 'block';
-        redoEl('redo-renew').style.display = '';
+        // Paid users with sessions left get their next interview, not a price. Everyone else sees the $19 offer.
+        if (hasValidCode && codeRemaining > 0) {
+          redoEl('redo-next').style.display = 'block';
+          redoEl('redo-left').textContent = codeRemaining + (codeRemaining === 1 ? ' full interview' : ' full interviews') + ' left on your code.';
+          redoEl('redo-left').style.display = '';
+        } else {
+          redoEl('redo-buy').style.display = 'block';
+          redoEl('redo-renew').style.display = '';
+        }
         document.getElementById('more-btn').style.display = 'none';
         track('redo_done', { session_kind: 'redo', before: redoInfo.score, after: data.after, delta: data.after - redoInfo.score });
       } catch (e) {
@@ -914,6 +925,17 @@
     }
     function stopElapsed() { clearInterval(elapsedTimer); elapsedTimer = null; }
 
+    // Paid user with sessions left: back to setup with their code filled in. It is applied, and a session used, only when they begin.
+    window.startNextWithCode = function() {
+      const code = redeemedCode, left = codeRemaining;
+      window.resetApp();
+      if (!code) return;
+      document.getElementById('code-row').style.display = 'block';
+      document.getElementById('code-input').value = code;
+      document.getElementById('code-status').textContent = 'Your code is ready. ' + left + (left === 1 ? ' full interview' : ' full interviews') + ' left.';
+      track('redo_next_interview', { left: left });
+    };
+
     window.resetApp = function() {
       stopElapsed();
       const el = document.getElementById('elapsed'); if (el) el.textContent = '';
@@ -927,9 +949,14 @@
       redoDone = false;
       document.getElementById('redo-block').style.display = 'none';
       document.getElementById('redo-renew').style.display = 'none';
+      document.getElementById('redo-buy').style.display = 'none';
+      document.getElementById('redo-next').style.display = 'none';
+      document.getElementById('redo-left').style.display = 'none';
       document.getElementById('more-btn').style.display = 'inline-block';
       document.getElementById('more-btn').style.background = '';
       hasValidCode = false;
+      redeemedCode = null;
+      codeRemaining = null;
       document.getElementById('jd-input').value = '';
       document.getElementById('email-input').value = '';
       document.getElementById('email-input').style.display = '';
