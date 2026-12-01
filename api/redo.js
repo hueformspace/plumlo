@@ -77,7 +77,7 @@ ${transcript}`);
 
 Be honest. The score can go down, stay the same, or go up. Never award points for things that did not happen. A very short or off-topic answer scores low.
 
-"note" is one or two short sentences, under 40 words total: what got better (or worse) compared to the first answer, then the one thing to fix next. Plain words, no dashes, speak to the candidate as "you".${language ? ' Write "note" in ' + language + '.' : ''}
+"note" is one or two short sentences, under 40 words total: what got better (or worse) compared to the first answer, then the one thing to fix next. If the score stayed the same or went down, open kindly and stay specific about what changed, without blame. Plain words, no dashes, speak to the candidate as "you".${language ? ' Write "note" in ' + language + '.' : ''}
 
 Return only JSON, nothing else:
 {"after": <0-100>, "note": "..."}

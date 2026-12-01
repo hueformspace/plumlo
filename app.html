@@ -189,6 +189,8 @@
       #redo-block .redo-q { color: #e9d5ff; font-size: 0.95rem; line-height: 1.5; margin: 6px 0 12px; }
       #redo-block #redo-buy { width: 100%; padding: 16px 12px; white-space: nowrap; font-size: 0.95rem; }
       @media (max-width: 380px) { #redo-block { padding: 16px 14px; } #redo-block #redo-buy { font-size: 0.85rem; padding: 14px 8px; } }
+      #redo-block .redo-was { color: #7c6a9a; }
+      #redo-block .redo-up { color: #c084fc; }
       #redo-block .redo-free { color: #9d7ec9; font-size: 0.82rem; text-align: center; margin-top: 8px; }
       #redo-block .redo-score { font-size: 1.6rem; color: #fff; font-variant-numeric: tabular-nums; margin: 4px 0 6px; }
       #redo-block .redo-note { color: #c4b5fd; font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px; }
@@ -270,6 +272,7 @@
       <button class="btn" id="redo-btn" onclick="startRedo()">Try it again, 2 minutes →</button>
       <div class="redo-free" id="redo-free">Free. One redo per debrief.</div>
       <a class="btn" id="redo-buy" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'redo',transport_type:'beacon'});}" style="display:none; text-decoration:none; text-align:center;">Two more interviews, $19 →</a>
+      <div class="redo-free" id="redo-renew" style="display:none;">Pay once. Nothing renews.</div>
     </div>
     <div class="debrief-content" id="debrief-content">Generating your debrief...</div>
     <div class="btn-row">
@@ -752,6 +755,7 @@
         redoEl('redo-label').textContent = 'Your weakest answer';
         document.getElementById('more-btn').style.background = '#3b1f6a';
         redoEl('redo-q').textContent = data.question;
+        redoEl('redo-q').style.display = '';
         redoEl('redo-note').textContent = data.why || '';
         redoEl('redo-score').textContent = data.score + ' / 100';
         redoEl('redo-score').style.display = 'block';
@@ -871,10 +875,17 @@
         });
         const data = await res.json();
         if (!res.ok || typeof data.after !== 'number') throw new Error('bad redo score');
-        redoEl('redo-score').textContent = redoInfo.score + ' → ' + data.after;
+        // A rise shows the old score muted and the new one in Lavender. Flat or down stays plain white.
+        const up = data.after > redoInfo.score;
+        const was = document.createElement('span'), now = document.createElement('span');
+        was.textContent = redoInfo.score; now.textContent = data.after;
+        if (up) { was.className = 'redo-was'; now.className = 'redo-up'; }
+        redoEl('redo-score').replaceChildren(was, document.createTextNode(' → '), now);
         redoEl('redo-score').style.display = 'block';
+        redoEl('redo-q').style.display = 'none';
         redoEl('redo-note').textContent = data.note || '';
         redoEl('redo-buy').style.display = 'block';
+        redoEl('redo-renew').style.display = '';
         document.getElementById('more-btn').style.display = 'none';
         track('redo_done', { session_kind: 'redo', before: redoInfo.score, after: data.after, delta: data.after - redoInfo.score });
       } catch (e) {
@@ -915,6 +926,7 @@
       redoInfo = null;
       redoDone = false;
       document.getElementById('redo-block').style.display = 'none';
+      document.getElementById('redo-renew').style.display = 'none';
       document.getElementById('more-btn').style.display = 'inline-block';
       document.getElementById('more-btn').style.background = '';
       hasValidCode = false;
