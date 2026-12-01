@@ -36,16 +36,17 @@ ${transcript}
 
 Provide a debrief with:
 1. Overall score (0-100)
-2. What landed well (3 bullet points — if nothing landed, say so)
+2. What landed well (3 bullet points; if nothing landed, say so)
 3. What missed (3 bullet points)
 4. What to fix for next time (3 bullet points)
 
-Be specific, honest, and actionable. Format clearly.${language && language !== 'English' ? ' Respond entirely in ' + language + '.' : ''}`
+Be specific, honest, and actionable. Format clearly. Never use em dashes or en dashes anywhere, including headings; use a comma, colon or period instead.${language && language !== 'English' ? ' Respond entirely in ' + language + '.' : ''}`
         }]
       })
     });
     const data = await response.json();
-    const debrief = data.content[0].text;
+    // Safety net: Plumlo copy never shows em or en dashes.
+    const debrief = data.content[0].text.replace(/\s*[\u2014\u2013]\s*/g, ', ');
     return res.status(200).json({ debrief });
   } catch (error) {
     console.error(error);
