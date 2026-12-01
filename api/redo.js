@@ -46,7 +46,7 @@ Find the single weakest ANSWERED question: the one where the candidate's answer 
 - Only consider questions the candidate actually answered with real content. Skip unanswered questions and any answer cut off by a "[Session note:" line.
 - Copy the question exactly as Alex asked it, but drop any thank-you or comment before it, so it reads as one clean question.
 - "answer" is the candidate's full answer to that question, joined into one paragraph.
-- "why" is one short sentence, under 25 words, naming the single most important thing the answer was missing. Plain words, no dashes.
+- "why" is one short sentence, under 25 words, naming the single most important thing the answer needed, said as what to add, not as a recap of what went wrong. Example of the tone: "It needed one step you would take yourself before bringing in a manager." Plain words, no dashes.
 ${language ? '- Write "question" and "why" in ' + language + '.' : ''}
 - If no question was answered with real content, return {"num":0}.
 
