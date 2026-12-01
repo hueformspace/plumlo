@@ -368,7 +368,12 @@
     let redoCap = null;
 
     // Funnel events. Every step of a trial gets one, so the drop-off can be read in GA4.
+    // While a call or a score is in progress, the browser asks before a refresh or close.
+    let keepOpen = false;
+    window.addEventListener('beforeunload', function (e) { if (keepOpen) { e.preventDefault(); e.returnValue = ''; } });
+    const STOP_KEEP_OPEN = ['debrief_shown', 'debrief_error', 'redo_done', 'redo_error', 'mic_denied', 'trial_blocked'];
     function track(name, params) {
+      if (STOP_KEEP_OPEN.indexOf(name) !== -1) keepOpen = false;
       try { if (typeof gtag === 'function') gtag('event', name, Object.assign({ build: BUILD, session_kind: sessionKind }, params || {})); } catch (e) {}
     }
     function secondsIn() { return sessionT0 ? Math.round((Date.now() - sessionT0) / 1000) : 0; }
@@ -522,6 +527,7 @@
       interviewEnding = false;
       closingHeard = false;
       sessionKind = 'full';
+      keepOpen = true;
       lastSource = null;
       answeredSinceStage = false;
       answersGiven = 0;
@@ -571,7 +577,7 @@
         document.getElementById('stage-bar').style.display = '';
         setStage(0);
         showQuestion('Getting ready', 'Alex asks about you first, then five questions about the role. Each question shows up here as she asks it.');
-        document.getElementById('session-note').textContent = 'A full session takes 10 to 15 minutes. End anytime and your debrief still loads.';
+        document.getElementById('session-note').textContent = 'A full session takes 10 to 15 minutes. Keep this page open until your debrief loads. You can end anytime.';
         document.getElementById('status').textContent = 'Connecting to Alex...';
         conversation = await Conversation.startSession({
           agentId: AGENT_ID,
@@ -651,6 +657,7 @@
         });
       } catch (err) {
         console.error(err);
+        keepOpen = false;
         alert('Microphone access is required. Please allow access and try again.');
         document.getElementById('start-btn').disabled = false;
         document.getElementById('start-btn').textContent = 'Begin Interview →';
@@ -690,7 +697,7 @@
         'Turkish': 'Değerlendirmeniz oluşturuluyor... Bu yaklaşık 15 saniye sürer.'
       };
       const selectedLang = document.getElementById('lang-select').value;
-      const waitMsg = waitMessages[selectedLang] || 'Generating your debrief... This takes about 15 seconds.';
+      const waitMsg = waitMessages[selectedLang] || 'Generating your debrief. This takes about 15 seconds. Keep this page open.';
       parkRedo();
       document.getElementById('debrief-content').textContent = waitMsg;
       setTimeout(generateDebrief, 500);
@@ -781,6 +788,7 @@
       const lead = { 'Spanish': 'Probemos esa otra vez.', 'Portuguese': 'Vamos tentar essa de novo.', 'French': 'Reprenons cette question.' };
       const firstMessage = (selectedLang ? (lead[selectedLang] ? lead[selectedLang] + ' ' : '') : "Let's try that one again. ") + redoInfo.question;
       sessionKind = 'redo';
+      keepOpen = true;
       stage = 0;
       transcript = [];
       interviewEnding = false;
@@ -796,7 +804,7 @@
         showSection('interview-section');
         document.getElementById('stage-bar').style.display = 'none';
         showQuestion('Redo', redoInfo.question);
-        document.getElementById('session-note').textContent = 'One question, about 2 minutes. Answer, then pause. Your new score loads on its own.';
+        document.getElementById('session-note').textContent = 'One question, about 2 minutes. Answer, then pause. Keep this page open until your new score loads.';
         document.getElementById('status').textContent = 'Connecting to Alex...';
         conversation = await Conversation.startSession({
           agentId: AGENT_ID,
@@ -871,7 +879,7 @@
         return;
       }
       redoDone = true;
-      redoEl('redo-note').textContent = 'Scoring your new answer...';
+      redoEl('redo-note').textContent = 'Scoring your new answer. Keep this page open.';
       redoEl('redo-block').scrollIntoView({ behavior: 'smooth', block: 'center' });
       try {
         const res = await fetch('/api/redo', {
@@ -943,6 +951,7 @@
     };
 
     window.resetApp = function() {
+      keepOpen = false;
       stopElapsed();
       const el = document.getElementById('elapsed'); if (el) el.textContent = '';
       transcript = [];
