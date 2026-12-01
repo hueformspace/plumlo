@@ -187,8 +187,8 @@
       .interview-top .pulse { width: 28px; height: 28px; margin: 0; }
       #redo-block { display: none; margin: 4px 0 20px; padding: 18px; background: #0f0a1a; border: 1.5px solid #9b5de5; border-radius: 12px; text-align: left; }
       #redo-block .redo-q { color: #e9d5ff; font-size: 0.95rem; line-height: 1.5; margin: 6px 0 12px; }
-      #redo-block #redo-buy { width: 100%; padding: 16px 12px; white-space: nowrap; font-size: 0.95rem; }
-      @media (max-width: 380px) { #redo-block { padding: 16px 14px; } #redo-block #redo-buy { font-size: 0.85rem; padding: 14px 8px; } }
+      #redo-block #redo-buy, #redo-block #redo-next { width: 100%; padding: 16px 12px; white-space: nowrap; font-size: 0.95rem; }
+      @media (max-width: 380px) { #redo-block { padding: 16px 14px; } #redo-block #redo-buy, #redo-block #redo-next { font-size: 0.85rem; padding: 14px 8px; } }
       #redo-block .redo-was { color: #7c6a9a; }
       #redo-block .redo-up { color: #c084fc; }
       #redo-block .redo-free { color: #9d7ec9; font-size: 0.82rem; text-align: center; margin-top: 8px; }
@@ -273,7 +273,7 @@
       <div class="redo-free" id="redo-free">Free. One redo per debrief.</div>
       <a class="btn" id="redo-buy" href="https://buy.stripe.com/bJe14o7O36h4gua4nn6oo03" target="_blank" rel="noopener" onclick="if(typeof gtag==='function'){gtag('event','begin_checkout',{currency:'USD',value:19,items:[{item_name:'Starter'}],source:'redo',transport_type:'beacon'});}" style="display:none; text-decoration:none; text-align:center;">2 more full interviews, $19 →</a>
       <div class="redo-free" id="redo-renew" style="display:none;">Pay once. Nothing renews.</div>
-      <button class="btn" id="redo-next" onclick="startNextWithCode()" style="display:none;">Start your next full interview →</button>
+      <button class="btn" id="redo-next" onclick="startNextWithCode()" style="display:none;">Start your next interview →</button>
       <div class="redo-free" id="redo-left" style="display:none;"></div>
     </div>
     <div class="debrief-content" id="debrief-content">Generating your debrief...</div>
