@@ -598,8 +598,14 @@
           onDisconnect: (details) => {
             trace('disconnect ' + JSON.stringify(details || {}) + ' closingHeard=' + closingHeard + ' ending=' + interviewEnding);
             if (interviewEnding) return;
-            // Any drop after the closing line, or the agent ending the call, loads the debrief right away.
-            if (closingHeard || (details && details.reason === 'agent')) window.endInterview('disconnect');
+            // Any drop after the closing line, the agent ending the call, or the connection failing mid-interview loads the debrief right away,
+            // so nobody is left on a dead call screen. A drop before any answer just shows the setup screen again.
+            if (closingHeard || (details && details.reason === 'agent')) { window.endInterview('disconnect'); return; }
+            if (details && details.reason === 'error') {
+              track('interview_dropped', { answers: answersGiven, seconds: secondsIn() });
+              if (answersGiven > 0) window.endInterview('disconnect');
+              else { keepOpen = false; stopElapsed(); conversation = null; document.getElementById('status').textContent = 'The connection dropped before you answered. Refresh the page to start again.'; }
+            }
           },
           onModeChange: ({ mode }) => {
             currentMode = mode;
