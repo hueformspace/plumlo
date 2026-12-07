@@ -376,6 +376,11 @@
     .lk-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; margin-right: 14px; }
     .lk-none { color: var(--text); font-size: 0.97rem; line-height: 1.6; padding-top: 14px; border-top: 1px solid var(--border); }
     .lk-none strong { color: var(--purple-light); }
+    .lk-links a.lk-practice { display: block; margin: 0 0 6px; color: var(--purple-light); font-weight: 600; text-decoration: none; }
+    .practice-box { margin: 28px 0 8px; padding: 22px 24px; border: 1px solid rgba(155,93,229,0.3); border-radius: 14px; background: linear-gradient(135deg, rgba(155,93,229,0.15) 0%, rgba(192,132,252,0.08) 100%); display: flex; gap: 16px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .practice-box p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--text); flex: 1 1 280px; }
+    .practice-box .btn-primary { padding: 13px 28px; white-space: nowrap; }
+    @media (max-width: 480px) { .practice-box .btn-primary { width: 100%; text-align: center; box-sizing: border-box; } }
     .lk-chips { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
     .lk-chips button { background: var(--subtle); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; margin: 0 6px 6px 0; font-size: 0.85rem; font-family: inherit; cursor: pointer; }
     .lk-chips button:hover { border-color: var(--purple); }
@@ -470,7 +475,7 @@
 
   <nav>
     <a href="/" class="nav-logo">Plumlo™</a>
-    <a href="/app.html?trial=true" class="nav-cta">Get Started</a>
+    <a href="/app.html?trial=true" class="nav-cta" data-pos="nav">Get Started</a>
   </nav>
 
   <header class="article-hero">
@@ -499,6 +504,11 @@
       <input id="lk-in" type="text" placeholder="Target, McDonald's, FedEx..." autocomplete="off" aria-label="Search for a company">
       <div class="lk-out" id="lk-out"></div>
       <div class="lk-chips" id="lk-chips"></div>
+    </div>
+
+    <div class="practice-box">
+      <p>Facing one of these interviews? Practice it out loud first: five questions built from your job posting, then a scored debrief. About 15 minutes, free.</p>
+      <a class="btn-primary" data-pos="after_lookup" href="/app.html?trial=true">Try it free →</a>
     </div>
 
     <h2>How to read this list</h2>
@@ -708,7 +718,7 @@
     <div class="cta-block">
       <h2>The first interview happens here.</h2>
       <p>Practice with AI before AI interviews you.</p>
-      <a class="btn-primary" href="/app.html?trial=true">Start Practicing →</a>
+      <a class="btn-primary" data-pos="bottom" href="/app.html?trial=true">Start Practicing →</a>
       <div class="cta-trust">No account required &nbsp;·&nbsp; Debrief included &nbsp;·&nbsp; 15 minutes</div>
     </div>
 
@@ -753,11 +763,11 @@
       out.innerHTML = '<div class="lk-none">We have <strong>no public source</strong> tying "' + esc(q) +
         '" to an AI interviewer. That is not proof they do not use one, only that nobody has said so publicly. ' +
         'Plenty of employers run AI screening without announcing it, so it is still worth practicing out loud. ' +
-        '<a href="https://www.plumlo.com/app.html?trial=true" style="color:var(--purple-light)">Try a free practice interview</a>.</div>';
+        '<a href="https://www.plumlo.com/app.html?trial=true" data-pos="lookup_none" style="color:var(--purple-light)">Try a free practice interview</a>.</div>';
       return;
     }
     out.innerHTML = hits.slice(0, 6).map(function (r) {
-      var links = '';
+      var links = '<a class="lk-practice" data-pos="lookup_hit" href="/app.html?trial=true">Practice this interview free&nbsp;→</a>';
       if (r.guide) links += '<a href="' + r.guide + '">' + esc(r.guideText || ('How to prepare for ' + r.tool)) + '</a>';
       if (r.page) links += '<a href="' + r.page + '">' + esc(r.name) + ' guide</a>';
       if (r.src) links += '<a href="' + r.src + '" rel="noopener">Source</a>';
@@ -787,6 +797,12 @@
     });
   }
 })();
+</script>
+<script>
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="app.html"]');
+    if (a && typeof gtag === 'function') gtag('event', 'blog_cta_click', { position: a.getAttribute('data-pos') || 'other', page: 'companies_list', transport_type: 'beacon' });
+  });
 </script>
 </body>
 </html>
