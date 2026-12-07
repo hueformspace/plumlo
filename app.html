@@ -292,6 +292,9 @@
   <script type="module">
     import { Conversation } from 'https://esm.sh/@11labs/client@0.2.0';
     const AGENT_ID = "agent_9701kn2cw9apf7hv56d2fx5fbh0z";
+    // Tells Alex which language the candidate will speak, so speech recognition and voice match it. Keys are the language picker's values.
+    const LANG_CODES = { English: 'en', Arabic: 'ar', Chinese: 'zh', Dutch: 'nl', French: 'fr', German: 'de', Hindi: 'hi', Indonesian: 'id', Italian: 'it', Japanese: 'ja', Korean: 'ko', Polish: 'pl', Portuguese: 'pt-br', Russian: 'ru', Spanish: 'es', Turkish: 'tr' };
+    function langCode() { return LANG_CODES[document.getElementById('lang-select').value || 'English'] || 'en'; }
     const BUILD = 'app-v5-2026-11-30';
     const SAMPLE_JD = [
       'Retail Sales Associate',
@@ -588,7 +591,8 @@
               prompt: {
                 prompt: `You are Alex, a professional AI recruiter conducting a screening interview. This is a practice session, not a real hiring process — never say you will follow up, that there are next steps, or anything implying a real recruiter will contact the candidate later, there is no real job on the other side of this call.${selectedLang ? ' IMPORTANT: You must conduct this entire interview in ' + selectedLang + ' only. Do not speak any English. All questions and responses must be in ' + selectedLang + '.' : ''} The candidate is interviewing for this role:\n\n${jd}\n\nAsk 5 targeted questions one at a time. Wait for each answer before asking the next one. If a single answer runs well past two minutes, wait for a natural pause, thank the candidate briefly and move on to the next question, so the whole interview fits in the session. If the candidate is silent, keep it short and calm: the first time, just say "Take your time." If the silence goes on for about a minute, say once: "If you're talking and I can't hear you, check that your browser is allowed to use your microphone." Never say you are wrapping up, leaving or ending the call. Be warm, professional, and encouraging. Do not reveal that you are an AI unless directly asked; if asked, acknowledge it honestly. After the 5th answer, end the interview with exactly this, word for word: "That's everything I need, thank you. Please stay on this page and don't close it, your scored debrief will load in just a few seconds."`
               },
-              firstMessage: firstMessage
+              firstMessage: firstMessage,
+              language: langCode()
             }
           },
           onStatusChange: ({ status }) => {
@@ -821,7 +825,8 @@
               prompt: {
                 prompt: `You are Alex, a professional AI recruiter. This is a practice session, not a real hiring process. The candidate is retrying one question from a practice interview for this role:\n\n${currentJD}\n\n${selectedLang ? 'Speak only ' + selectedLang + ' for the whole call. ' : ''}You have already asked the question in your first message. Do not ask it again and do not ask any other question or follow-up. Listen to the whole answer. If the candidate is silent, say "Take your time." once. When the candidate has finished answering, say exactly this, word for word${selectedLang ? ', translated into ' + selectedLang : ''}: "Got it, thank you. Your new score is loading." Then say nothing else.`
               },
-              firstMessage: firstMessage
+              firstMessage: firstMessage,
+              language: langCode()
             }
           },
           onStatusChange: ({ status }) => {
