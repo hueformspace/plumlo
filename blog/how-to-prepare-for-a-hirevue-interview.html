@@ -344,6 +344,10 @@
       font-family: inherit;
     }
     .btn-primary:hover { background: #7c3aed; transform: translateY(-2px); }
+    .practice-box { margin: 28px 0 8px; padding: 22px 24px; border: 1px solid rgba(155,93,229,0.3); border-radius: 14px; background: linear-gradient(135deg, rgba(155,93,229,0.15) 0%, rgba(192,132,252,0.08) 100%); display: flex; gap: 16px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .practice-box p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--text); flex: 1 1 280px; }
+    .practice-box .btn-primary { padding: 13px 28px; white-space: nowrap; }
+    @media (max-width: 480px) { .practice-box .btn-primary { width: 100%; text-align: center; box-sizing: border-box; } }
     .cta-trust {
       font-size: 0.82rem;
       color: var(--muted);
@@ -496,7 +500,7 @@
 
   <nav>
     <a href="/" class="nav-logo">Plumlo™</a>
-    <a href="/app.html?trial=true" class="nav-cta">Get Started</a>
+    <a data-pos="nav" href="/app.html?trial=true" class="nav-cta">Get Started</a>
   </nav>
 
   <header class="article-hero">
@@ -538,6 +542,11 @@
     </div>
 
     <p>For a sourced list that covers the other AI interview tools too, see <a href="https://www.plumlo.com/blog/companies-using-ai-interviewers.html">which companies use AI interviewers</a>.</p>
+
+    <div class="practice-box">
+      <p>Have a HireVue coming up? Practice it out loud first: five questions built from your job posting, then a scored debrief. About 15 minutes, free.</p>
+      <a class="btn-primary" data-pos="mid_article" href="/app.html?trial=true">Try it free →</a>
+    </div>
 
     <h2>What HireVue's AI is actually scoring</h2>
     <p>This is the part most candidates get wrong. They prepare for HireVue like a human interview, practicing rapport, thinking about their energy, trying to seem likable. According to HireVue's own explainability statement, that isn't what the AI scores. HireVue says its AI relies only on what you say, and doesn't use video analysis or other audio characteristics such as tone of voice.</p>
@@ -729,7 +738,7 @@
     <div class="cta-block">
       <h2>The first interview happens here.</h2>
       <p>Practice with AI before AI interviews you.</p>
-      <a class="btn-primary" href="/app.html?trial=true">Start Practicing →</a>
+      <a class="btn-primary" data-pos="bottom" href="/app.html?trial=true">Start Practicing →</a>
       <div class="cta-trust">No account required &nbsp;·&nbsp; Debrief included &nbsp;·&nbsp; 15 minutes</div>
     </div>
 
@@ -740,10 +749,16 @@
     <div class="footer-links">
       <a href="/terms.html">Terms</a>
       <a href="/privacy.html">Privacy</a>
-      <a href="/app.html">Practice</a>
+      <a data-pos="footer" href="/app.html">Practice</a>
     </div>
     <div class="footer-copy">© 2026 Plumlo. All rights reserved.</div>
   </footer>
 
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="app.html"]');
+  if (a && typeof gtag === 'function') gtag('event', 'blog_cta_click', { position: a.getAttribute('data-pos') || 'other', page: 'hirevue', transport_type: 'beacon' });
+});
+</script>
 </body>
 </html>

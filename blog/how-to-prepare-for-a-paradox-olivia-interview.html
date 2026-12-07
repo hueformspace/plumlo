@@ -329,6 +329,10 @@
       font-family: inherit;
     }
     .btn-primary:hover { background: #7c3aed; transform: translateY(-2px); }
+    .practice-box { margin: 28px 0 8px; padding: 22px 24px; border: 1px solid rgba(155,93,229,0.3); border-radius: 14px; background: linear-gradient(135deg, rgba(155,93,229,0.15) 0%, rgba(192,132,252,0.08) 100%); display: flex; gap: 16px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .practice-box p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--text); flex: 1 1 280px; }
+    .practice-box .btn-primary { padding: 13px 28px; white-space: nowrap; }
+    @media (max-width: 480px) { .practice-box .btn-primary { width: 100%; text-align: center; box-sizing: border-box; } }
     .cta-trust {
       font-size: 0.82rem;
       color: var(--muted);
@@ -461,7 +465,7 @@
 
   <nav>
     <a href="/" class="nav-logo">Plumlo™</a>
-    <a href="/app.html?trial=true" class="nav-cta">Get Started</a>
+    <a data-pos="nav" href="/app.html?trial=true" class="nav-cta">Get Started</a>
   </nav>
 
   <header class="article-hero">
@@ -506,6 +510,11 @@
     </div>
 
     <p>Paradox's own case studies report that Chipotle cut its time to hire by 75%, from 12 days to 4, that GM saved more than $2 million in direct costs in its first year, and that 7-Eleven saves store leaders 40,000 hours a week. These are Paradox's figures, not independent ones, but they explain why you'll keep running into her. For more employers and the AI interview tools they use, see <a href="https://www.plumlo.com/blog/companies-using-ai-interviewers.html">which companies use AI interviewers</a>.</p>
+
+    <div class="practice-box">
+      <p>Have an Olivia screening coming up? Practice it out loud first: five questions built from your job posting, then a scored debrief. About 15 minutes, free.</p>
+      <a class="btn-primary" data-pos="mid_article" href="/app.html?trial=true">Try it free →</a>
+    </div>
 
     <h2>What Paradox says Olivia screens for</h2>
     <p>Paradox says Olivia screens each candidate against the job's requirements and captures the information needed to tell whether you meet the minimum qualifications. Paradox doesn't publish the exact questions or how answers are weighed. The safest preparation is to know the job's hard requirements cold.</p>
@@ -671,7 +680,7 @@
     <div class="cta-block">
       <h2>The first interview happens here.</h2>
       <p>Practice with AI before AI interviews you.</p>
-      <a class="btn-primary" href="/app.html?trial=true">Start Practicing →</a>
+      <a class="btn-primary" data-pos="bottom" href="/app.html?trial=true">Start Practicing →</a>
       <div class="cta-trust">No account required &nbsp;·&nbsp; Debrief included &nbsp;·&nbsp; 15 minutes</div>
     </div>
 
@@ -682,10 +691,16 @@
     <div class="footer-links">
       <a href="/terms.html">Terms</a>
       <a href="/privacy.html">Privacy</a>
-      <a href="/app.html">Practice</a>
+      <a data-pos="footer" href="/app.html">Practice</a>
     </div>
     <div class="footer-copy">© 2026 Plumlo. All rights reserved.</div>
   </footer>
 
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="app.html"]');
+  if (a && typeof gtag === 'function') gtag('event', 'blog_cta_click', { position: a.getAttribute('data-pos') || 'other', page: 'olivia', transport_type: 'beacon' });
+});
+</script>
 </body>
 </html>
