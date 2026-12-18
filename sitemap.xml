@@ -440,7 +440,7 @@
   </url>
     <url>
     <loc>https://www.plumlo.com/blog/ai-interview-statistics-2026.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -598,6 +598,18 @@
     <loc>https://www.plumlo.com/blog/how-to-prepare-for-a-paradox-olivia-interview-indonesian.html</loc>
     <lastmod>2026-11-09</lastmod>
     <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+    <url>
+    <loc>https://www.plumlo.com/blog/ai-interview-rights-2027.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+    <url>
+    <loc>https://www.plumlo.com/blog/ai-interview-rights-2027-spanish.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>
